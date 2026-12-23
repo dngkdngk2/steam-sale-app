@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">스팀 할인목록</string>
+    <color name="icon_bg">#8fe3c4</color>
     <color name="bg">#1b2838</color>
     <style name="App" parent="@android:style/Theme.Material.NoActionBar">
         <item name="android:windowBackground">@color/bg</item>

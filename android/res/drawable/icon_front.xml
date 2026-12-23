@@ -1,7 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- 하트 눈을 한 도트 아기 고양이 -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp"
     android:viewportWidth="108" android:viewportHeight="108">
-    <path android:strokeColor="#c3ec3a" android:strokeWidth="6" android:strokeLineCap="round" android:pathData="M68,40 L40,68" />
-    <path android:strokeColor="#c3ec3a" android:strokeWidth="6" android:pathData="M36,43 a6.5,6.5 0 1,0 13,0 a6.5,6.5 0 1,0 -13,0" />
-    <path android:strokeColor="#c3ec3a" android:strokeWidth="6" android:pathData="M59,65 a6.5,6.5 0 1,0 13,0 a6.5,6.5 0 1,0 -13,0" />
+    <path android:fillColor="#26222e" android:pathData="M33,26h3.5v3.5h-3.5ZM71.5,26h3.5v3.5h-3.5ZM29.5,29.5h3.5v3.5h-3.5ZM36.5,29.5h3.5v3.5h-3.5ZM68,29.5h3.5v3.5h-3.5ZM75,29.5h3.5v3.5h-3.5ZM29.5,33h3.5v3.5h-3.5ZM40,33h28v3.5h-28ZM75,33h3.5v3.5h-3.5ZM29.5,36.5h49v3.5h-49ZM29.5,40h7v3.5h-7ZM40,40h3.5v3.5h-3.5ZM47,40h14v3.5h-14ZM64.5,40h3.5v3.5h-3.5ZM71.5,40h7v3.5h-7ZM29.5,43.5h7v3.5h-7ZM47,43.5h14v3.5h-14ZM71.5,43.5h7v3.5h-7ZM29.5,47h10.5v3.5h-10.5ZM43.5,47h21v3.5h-21ZM68,47h10.5v3.5h-10.5ZM29.5,50.5h21v3.5h-21ZM57.5,50.5h21v3.5h-21ZM33,54h42v3.5h-42ZM36.5,57.5h35v3.5h-35ZM26,64.5h7v3.5h-7ZM75,64.5h7v3.5h-7ZM26,68h7v3.5h-7ZM75,68h7v3.5h-7Z" />
+    <path android:fillColor="#ff8f9c" android:pathData="M33,29.5h3.5v3.5h-3.5ZM71.5,29.5h3.5v3.5h-3.5ZM33,33h7v3.5h-7ZM68,33h7v3.5h-7ZM50.5,50.5h7v3.5h-7Z" />
+    <path android:fillColor="#ff5f7e" android:pathData="M36.5,40h3.5v3.5h-3.5ZM43.5,40h3.5v3.5h-3.5ZM61,40h3.5v3.5h-3.5ZM68,40h3.5v3.5h-3.5ZM36.5,43.5h10.5v3.5h-10.5ZM61,43.5h10.5v3.5h-10.5ZM40,47h3.5v3.5h-3.5ZM64.5,47h3.5v3.5h-3.5Z" />
+    <path android:fillColor="#ffffff" android:pathData="M33,61h42v3.5h-42ZM33,64.5h3.5v3.5h-3.5ZM40,64.5h28v3.5h-28ZM71.5,64.5h3.5v3.5h-3.5ZM43.5,68h21v3.5h-21ZM68,68h3.5v3.5h-3.5ZM29.5,71.5h7v3.5h-7ZM40,71.5h28v3.5h-28ZM71.5,71.5h7v3.5h-7ZM29.5,75h10.5v3.5h-10.5ZM68,75h10.5v3.5h-10.5Z" />
+    <path android:fillColor="#3a7bea" android:pathData="M36.5,64.5h3.5v3.5h-3.5ZM33,68h10.5v3.5h-10.5ZM36.5,71.5h3.5v3.5h-3.5Z" />
+    <path android:fillColor="#e8432e" android:pathData="M68,64.5h3.5v3.5h-3.5ZM64.5,68h3.5v3.5h-3.5ZM71.5,68h3.5v3.5h-3.5ZM68,71.5h3.5v3.5h-3.5Z" />
 </vector>
