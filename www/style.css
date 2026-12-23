@@ -15,6 +15,7 @@ svg{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-l
 #hero div{position:absolute;inset:auto 16px 6px;z-index:1;display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
 #hero .nm{font-size:20px;font-weight:700;letter-spacing:-.03em;line-height:1.2}#hero small{display:block;font-size:12.5px;color:#8fd0f7;font-weight:600}#hero div>span:first-child{flex:1}#hero .pr{flex:none}
 #hero .pr strong{font-size:18px}#hero .sub{font-size:13px}
+.head h1{margin-right:auto}.mine{list-style:none;margin:0;padding:0}.mine li{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:44px}.mine button{flex:none;height:44px;color:var(--dim);font-size:13px}h3{margin:14px 0 2px;font-size:13px;color:var(--blue)}
 .head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:14px 16px 4px}
 h1{margin:0;font-size:15px;font-weight:700;flex:none}
 .head button{height:44px;margin:-12px 0;color:var(--blue);font-size:13px;font-weight:600}.status{margin:0;padding:6px 16px 4px;font-size:12.5px;color:var(--dim)}.status:empty{display:none}
@@ -29,7 +30,7 @@ h1{margin:0;font-size:15px;font-weight:700;flex:none}
 .rows img{width:100%;aspect-ratio:231/87;object-fit:cover;border-radius:5px;background:var(--up);display:block}
 .bar{position:sticky;top:0;z-index:2;background:var(--bg);padding:calc(var(--top) + 8px) 16px 6px}
 .find{position:relative}.find svg{position:absolute;left:12px;top:10px;color:var(--dim)}
-#q,#pick-q{width:100%;height:40px;border-radius:10px;background:var(--deep);padding:0 12px 0 40px;font-size:15px;user-select:text;-webkit-user-select:text}#q::placeholder,#pick-q::placeholder{color:var(--dim)}
+#q{width:100%;height:40px;border-radius:10px;background:var(--deep);padding:0 12px 0 40px;font-size:15px;user-select:text;-webkit-user-select:text}#q::placeholder{color:var(--dim)}
 .chips{display:flex;justify-content:space-between;gap:10px;margin-top:2px}
 .chips button{height:40px;font-size:13px;color:var(--dim);display:flex;align-items:center;gap:6px}
 .chips button::after{content:"";width:5px;height:5px;border:solid;border-width:0 1.5px 1.5px 0;rotate:45deg;margin-top:-3px}
@@ -43,11 +44,6 @@ nav button{flex:1;height:54px;display:grid;place-content:center;justify-items:ce
 .picks img{width:100%;aspect-ratio:1.75;object-fit:cover;border-radius:6px;background:var(--up);display:block}
 .picks li>button{flex:none;width:46px;height:60px;color:var(--dim)}.picks li>button svg{margin:auto;width:18px;height:18px}
 .cost{display:flex;gap:6px;align-items:baseline;margin-top:2px;white-space:nowrap;font-variant-numeric:tabular-nums}.cost b{color:var(--sale)}.cost .rv{overflow:hidden;text-overflow:ellipsis}
-#pick{padding-bottom:28px}#pick h1{font-size:20px;letter-spacing:-.03em;margin:12px 0 4px}#pick .sub{margin:0 0 12px;font-size:13px}
-#pick-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:6px 16px}
-#pick-list button{text-align:left;border-radius:10px;background:var(--deep);padding:10px 12px;min-height:56px}#pick-list img{width:100%;aspect-ratio:231/87;object-fit:cover;border-radius:5px;margin-bottom:6px;display:block}
-#pick-list [aria-pressed=true]{background:#24455f;box-shadow:inset 0 0 0 1.5px var(--blue)}
-.foot{position:fixed;inset:auto 0 0;max-width:560px;margin:auto;padding:14px 16px 16px;background:linear-gradient(transparent,var(--bg) 14px)}.go:disabled{background:var(--up);color:var(--dim)}
 .taste{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.taste button{height:44px;border-radius:10px;background:var(--up)}
 #toast{position:fixed;inset:auto 16px 66px;z-index:4;max-width:528px;margin:auto;display:flex;justify-content:space-between;align-items:center;height:46px;padding:0 16px;border-radius:10px;background:var(--ink);color:#14202d}#toast button{height:44px;font-weight:700;color:#0b6396}
 dialog{position:fixed;inset:auto 0 0;width:100%;max-width:560px;max-height:85%;margin:0 auto;padding:18px 16px 20px;border:0;border-radius:18px 18px 0 0;background:#213144;color:var(--ink);overflow-y:auto}

@@ -81,16 +81,15 @@ const Steam = (() => {
     return { rows: rows.length, total: Number(data.total_count) || 0, games: rows.map(parseRow).filter(Boolean) };
   }
 
-  async function page({ sort = 'popular', term = '', tag = 0, start = 0, sale = true }) {
-    const params = { query: '', start, count: PAGE, category1: 998, infinite: 1, cc: 'kr', l: 'koreana', ...SORT[sort] };
-    if (sale) params.specials = 1;
+  async function page({ sort = 'popular', term = '', tag = 0, start = 0 }) {
+    const params = { query: '', start, count: PAGE, specials: 1, category1: 998, infinite: 1, cc: 'kr', l: 'koreana', ...SORT[sort] };
     if (tag) params.tags = tag;
     if (term) {
       params.term = term;
       delete params.filter; // 검색할 때는 잘 팔리는 게임으로 좁히지 않습니다.
     }
     const result = parse(await getOnce(`https://store.steampowered.com/search/results/?${new URLSearchParams(params)}`));
-    if (sale) result.games = result.games.filter((g) => g.discount && g.price !== null);
+    result.games = result.games.filter((g) => g.discount && g.price !== null);
     // 할인이 있다는데 한 줄도 못 읽었으면 "할인 없음"이 아니라 오류입니다.
     if (start < result.total && (!result.rows || (start === 0 && !result.games.length))) {
       throw new Error('스팀 페이지 구조가 바뀌어 목록을 읽지 못했습니다.');

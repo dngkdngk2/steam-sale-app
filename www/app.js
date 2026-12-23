@@ -34,6 +34,7 @@ function opener(game, link, reason = '') {
   link.href = game.url;
   link.onclick = (e) => {
     e.preventDefault();
+    Taste.see(game);
     const sum = el('p', { className: 'sum' }, el('b', { textContent: `-${game.discount}%` }), el('strong', { textContent: won(game.price) }));
     if (game.original) sum.append(el('s', { textContent: won(game.original) }));
     const art = el('div', {}, picture(game.cover, game.image));
@@ -43,7 +44,7 @@ function opener(game, link, reason = '') {
     if (game.review) card.append(el('span', { className: 'rv', textContent: `유저 평가 ${game.review}${game.percent ? ` · ${game.percent}% 추천` : ''}` }));
     card.append(about, el('div', { className: 'kinds' }, el('span', { textContent: Genre.of(game).join(', ') || '장르 없음' }),
       el('button', { textContent: '장르 바꾸기', onclick: () => editGenres(game) })));
-    card.append(sum, el('a', { className: 'go', href: game.url, textContent: '스팀에서 보기' }), el('div', { className: 'taste' },
+    card.append(sum, el('a', { className: 'go', href: game.url, textContent: '스팀에서 보기', onclick: () => Taste.like(game) }), el('div', { className: 'taste' },
       el('button', { textContent: '비슷한 게임 더', onclick: () => { $('sheet').close(); like(game); } }),
       el('button', { textContent: '관심 없음', onclick: () => { $('sheet').close(); hide(game); } })));
     openSheet(game.title, card);
@@ -84,23 +85,22 @@ function openSheet(label, ...content) {
 $('sheet').onclick = (e) => { if (e.target === $('sheet') && e.offsetY < 0) $('sheet').close(); };
 
 // ---- 화면 이동 ----
-let screen = '';
+let screen = 'home';
 const scrolls = {};
 function show(name) {
   clearTimeout(typing);
   if (name === screen) return;
   scrolls[screen] = scrollY;
   screen = name;
-  for (const id of ['pick', 'home', 'browse']) $(id).hidden = id !== name;
-  document.querySelector('nav').hidden = name === 'pick';
+  for (const id of ['home', 'browse']) $(id).hidden = id !== name;
   for (const id of ['home', 'browse']) $(`tab-${id}`).setAttribute('aria-pressed', String(id === name));
-  scrollTo(0, name === 'pick' ? 0 : scrolls[name] ?? 0);
+  scrollTo(0, scrolls[name] ?? 0);
   if (name === 'browse' && !feed) openFeed();
 }
 // 휴대폰의 뒤로 가기: 열린 창을 먼저 닫고, 다른 화면이면 추천으로 돌아가고, 추천 화면이면 앱을 닫습니다.
 window.goBack = () => {
   if ($('sheet').open) $('sheet').close();
-  else if (screen === 'home' || !Taste.liked.length) return false;
+  else if (screen === 'home') return false;
   else show('home');
   return true;
 };
@@ -118,54 +118,6 @@ function toast(text, undo) {
   toastTimer = setTimeout(() => { $('toast').hidden = true; }, 5000);
 }
 
-// ---- 취향 고르기 ----
-let chosen = new Map();
-let pickRequest = 0;
-async function loadPick() {
-  const id = ++pickRequest;
-  const term = $('pick-q').value.trim();
-  $('pick-status').textContent = '불러오는 중입니다.';
-  try {
-    const games = term ? (await Steam.page({ sale: false, term })).games
-      : [...(await Steam.items(Taste.STARTERS)).values()].map((g) => ({ ...g, tags: g.deep.slice(0, 7) }));
-    if (id !== pickRequest) return;
-    const picked = term ? [] : [...chosen.values()];
-    const list = [...picked, ...games.filter((g) => (g.tags.length || g.deep) && !picked.some((p) => p.id === g.id))].slice(0, 40);
-    $('pick-list').replaceChildren(...list.map(pickTile));
-    $('pick-status').textContent = list.length ? '' : '찾는 게임이 없습니다. 다른 이름으로 찾아 보세요.';
-  } catch (err) {
-    if (id === pickRequest) $('pick-status').textContent = err.message;
-  }
-}
-function pickTile(game) {
-  const tile = el('button', {}, el('span', { className: 'nm', textContent: game.title }), el('span', { className: 'gn', textContent: shortGenres(game) }));
-  if (game.image) tile.prepend(picture(game.image));
-  tile.setAttribute('aria-pressed', String(chosen.has(game.id)));
-  tile.onclick = () => {
-    if (!chosen.delete(game.id)) chosen.set(game.id, game);
-    tile.setAttribute('aria-pressed', String(chosen.has(game.id)));
-    drawPickButton();
-  };
-  return tile;
-}
-function drawPickButton() {
-  $('pick-done').disabled = !chosen.size;
-  $('pick-done').textContent = chosen.size ? `${chosen.size}개로 추천 받기` : '추천 받기';
-  $('forget').hidden = !Taste.hidden.length;
-  $('forget').textContent = `관심 없음으로 숨긴 게임 ${Taste.hidden.length}개 다시 보기`;
-}
-function openPick() {
-  chosen = new Map(Taste.liked.map((g) => [g.id, g]));
-  $('pick-q').value = '';
-  drawPickButton();
-  show('pick');
-  loadPick();
-}
-$('pick-done').onclick = () => { Taste.setLiked([...chosen.values()]); scrolls.home = 0; show('home'); loadHome(); };
-$('forget').onclick = () => { Taste.forgetHidden(); drawPickButton(); };
-$('edit-taste').onclick = openPick;
-onType($('pick-q'), loadPick);
-
 // ---- 추천 ----
 const home = { pool: [], at: 0, error: '' };
 let homeRequest = 0;
@@ -175,11 +127,23 @@ try {
 } catch { /* 저장된 후보 없음 */ }
 
 function reason({ because, shared }) {
+  if (!because) return '평가 좋은 인기 할인';
   const names = shared.map((t) => TAG_NAMES[t]).filter(Boolean).slice(0, 2);
   return names.length ? `${because.title}처럼 ${names.join(', ')}` : `${because.title} 취향`;
 }
+const skipped = new Set(); // "다른 추천"으로 넘긴 게임
+let current = [];
+function choose8() {
+  const similar = Taste.recommend(home.pool, HOME_COUNT - 2, skipped); // 두 자리는 새로운 게임을 위해 남겨 둡니다.
+  const taken = new Set([...skipped, ...similar.map((r) => r.game.id)]);
+  return [...similar, ...Taste.wellRated(home.pool, HOME_COUNT - similar.length, taken)];
+}
 function drawHome() {
-  const results = home.pool.length && Taste.liked.length ? Taste.recommend(home.pool, HOME_COUNT) : [];
+  let results = choose8();
+  if (!results.length && skipped.size) { skipped.clear(); results = choose8(); }
+  current = results;
+  $('home-title').textContent = results.some((r) => r.because) ? '내 취향 할인' : '추천 할인';
+  $('next').hidden = !results.length;
   const [first, ...rest] = results;
   $('hero').hidden = !first;
   if (first) {
@@ -198,11 +162,22 @@ function drawHome() {
     return el('li', {}, opener(game, el('a', {}, picture(game.cover, game.image),
       el('span', {}, el('span', { className: 'nm', textContent: game.title }), el('span', { className: 'why', textContent: why }), cost)), why), no);
   }));
-  $('home-status').textContent = home.error || (!home.pool.length ? '취향에 맞는 할인 게임을 찾는 중입니다.'
-    : results.length ? '' : '지금은 취향에 맞는 할인 게임이 없습니다. 좋아하는 게임을 더 골라 보세요.');
+  $('home-status').textContent = home.error || (!home.pool.length ? '할인 게임을 찾는 중입니다.'
+    : results.length ? '' : '지금은 추천할 할인 게임이 없습니다.');
   $('home-status').hidden = !$('home-status').textContent;
   $('home-retry').hidden = !home.error;
   $('home-more').hidden = !home.pool.length;
+  fillCovers();
+}
+// 큰 그림이 없는 추천 게임은 그림을 받아 다시 그립니다.
+async function fillCovers() {
+  const thin = current.map((r) => r.game).filter((g) => g.about === undefined);
+  if (!thin.length) return;
+  for (const g of thin) g.about = ''; // 같은 게임을 거듭 묻지 않습니다.
+  const details = await Steam.items(thin.map((g) => g.id)).catch(() => null);
+  if (!details) { for (const g of thin) delete g.about; return; }
+  for (const g of thin) Object.assign(g, pickDetail(details.get(g.id)));
+  if (current.some((r) => thin.includes(r.game))) drawHome();
 }
 async function loadHome() {
   const id = ++homeRequest;
@@ -210,8 +185,8 @@ async function loadHome() {
   drawHome();
   try {
     const popular = await Steam.page({ sort: 'popular' });
-    // 고른 게임의 자세한 태그가 없으면 먼저 채웁니다.
-    const thin = [...Taste.liked, ...Taste.hidden].filter((g) => !g.deep?.length).map((g) => g.id);
+    // 취향에 넣은 게임의 자세한 태그가 없으면 먼저 채웁니다.
+    const thin = [...Taste.liked, ...Taste.hidden, ...Taste.seen].filter((g) => !g.deep?.length).map((g) => g.id);
     if (thin.length) Taste.refresh(await Steam.items(thin, { full: false }).catch(() => new Map()));
     // 스팀이 막지 않도록 하나씩 차례로 받습니다. 중간에 막히면 받은 것까지만 씁니다.
     const all = [...popular.games];
@@ -222,7 +197,7 @@ async function loadHome() {
     const pool = [...new Map(all.map((g) => [g.id, g])).values()];
     const deep = await Steam.items(pool.map((g) => g.id), { full: false }).catch(() => new Map());
     for (const g of pool) g.deep = deep.get(g.id)?.deep;
-    const best = Taste.recommend(pool, HOME_COUNT + 4).map((r) => r.game);
+    const best = [...Taste.recommend(pool, 24), ...Taste.wellRated(pool, 24)].map((r) => r.game);
     const details = await Steam.items(best.map((g) => g.id)).catch(() => new Map());
     for (const g of best) Object.assign(g, pickDetail(details.get(g.id)));
     if (id !== homeRequest) return;
@@ -248,6 +223,28 @@ function like(game) {
   toast('취향에 넣었습니다', () => { Taste.unlike(game); drawHome(); });
 }
 $('home-retry').onclick = loadHome;
+$('next').onclick = () => {
+  for (const r of current) skipped.add(r.game.id);
+  drawHome();
+  scrollTo(0, 0);
+};
+
+// 앱이 익힌 취향을 보여주고, 하나씩 또는 전부 지울 수 있게 합니다.
+$('my-taste').onclick = () => {
+  const line = (game, remove) => {
+    const button = el('button', { textContent: '지우기' });
+    const li = el('li', {}, el('span', { textContent: game.title }), button);
+    button.setAttribute('aria-label', `${game.title} 지우기`);
+    button.onclick = () => { remove(game); li.remove(); drawHome(); };
+    return li;
+  };
+  const group = (title, games, remove) => (games.length ? [el('h3', { textContent: title }), el('ul', { className: 'mine' }, ...games.map((g) => line(g, remove)))] : []);
+  const seen = Taste.seen.filter((s) => !Taste.liked.some((l) => l.id === s.id) && !Taste.hidden.some((h) => h.id === s.id));
+  const body = [...group('좋아한 게임', Taste.liked, Taste.unlike), ...group('눌러 본 게임', seen, Taste.unlike), ...group('관심 없는 게임', Taste.hidden, Taste.unhide)];
+  openSheet('내 취향', el('h2', { textContent: '내 취향' }),
+    el('p', { className: 'about', textContent: body.length ? '이 폰에만 저장됩니다.' : '게임을 눌러 보면 취향을 익혀 비슷한 할인을 보여줍니다. 이 폰에만 저장됩니다.' }), ...body,
+    ...(body.length ? [el('button', { className: 'plain', textContent: '모두 지우기', onclick: () => { Taste.clear(); $('sheet').close(); drawHome(); } })] : []));
+};
 $('home-more').onclick = () => show('browse');
 
 // ---- 둘러보기 ----
@@ -386,12 +383,10 @@ for (const [id, { title, options }] of Object.entries(CHOICES)) {
 $('more').onclick = $('browse-retry').onclick = loadMore;
 
 document.addEventListener('visibilitychange', () => {
-  if (!document.hidden && Taste.liked.length && Date.now() - home.at > FRESH_MS) loadHome();
+  if (!document.hidden && Date.now() - home.at > FRESH_MS) loadHome();
 });
 drawChips();
-if (Taste.liked.length) {
-  show('home');
-  if (home.pool.length && Date.now() - home.at < FRESH_MS) drawHome();
-  else loadHome();
-} else openPick();
+$('tab-home').setAttribute('aria-pressed', 'true');
+if (home.pool.length && Date.now() - home.at < FRESH_MS) drawHome();
+else loadHome();
 window.Native?.ready?.(); // 화면이 정상으로 떴다고 앱에 알립니다. 이 신호가 없으면 다음에 이전 버전으로 엽니다.
