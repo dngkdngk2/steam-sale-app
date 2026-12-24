@@ -142,11 +142,11 @@ function toast(text, run, label = '되돌리기') {
   toastTimer = setTimeout(() => { $('toast').hidden = true; }, 5000);
 }
 
-// 앱이 새 버전을 받으면 부릅니다. 아직 아무것도 누르지 않았으면 false 를 돌려줘 바로 바꾸게 합니다.
+// 새 버전을 받으면 update.js 나 안드로이드 쪽이 부릅니다. 아직 아무것도 누르지 않았으면 false 를 돌려줘 바로 바꾸게 합니다.
 let touched = false;
 addEventListener('pointerdown', () => { touched = true; }, { once: true, capture: true });
 window.offerUpdate = () => {
-  if (touched) toast('새 버전이 있습니다', () => window.Native.applyUpdate(), '바꾸기');
+  if (touched) toast('새 버전이 있습니다', () => (window.applyFresh ?? (() => window.Native.applyUpdate()))(), '바꾸기');
   return touched;
 };
 

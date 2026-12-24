@@ -11,7 +11,7 @@ const Steam = (() => {
 
   // 안드로이드 쪽 Native.get이 받은 응답을 onNative로 돌려줍니다.
   const waiting = new Map();
-  let nextId = 1;
+  let nextId = 1 + Math.floor(Math.random() * 1e9); // 화면을 새 버전으로 바꾼 뒤 이전 화면의 응답과 섞이지 않게 합니다.
   window.onNative = (id, status, body) => {
     const done = waiting.get(id);
     waiting.delete(id);
