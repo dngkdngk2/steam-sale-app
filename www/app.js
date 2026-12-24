@@ -4,7 +4,7 @@ if (topInset) document.documentElement.style.setProperty('--top', `${topInset}px
 const $ = (id) => document.getElementById(id);
 const num = (n) => Math.round(n).toLocaleString('ko-KR');
 const won = (n) => (n === 0 ? '무료' : `${num(n)}원`);
-const HOME_COUNT = 8;
+const HOME_COUNT = 5; // 상점마다 추천하는 게임 수
 const FRESH_MS = 30 * 60 * 1000;
 
 function el(tag, props = {}, ...children) {
@@ -65,6 +65,7 @@ function opener(game, link, reason = '') {
       el('button', { textContent: '비슷한 게임 더', onclick: () => { $('sheet').close(); like(game); } }),
       el('button', { textContent: '관심 없음', onclick: () => { $('sheet').close(); hide(game); } })));
     openSheet(game.title, card);
+    if (nintendo) $('sheet').className = 'red';
     if (game.about === undefined) {
       Steam.items([Taste.key(game)]).then((found) => {
         const detail = pickDetail(found.get(Taste.key(game)));
@@ -98,6 +99,7 @@ function fillSheet(label, ...content) {
   $('sheet').scrollTop = 0;
 }
 function openSheet(label, ...content) {
+  $('sheet').className = '';
   $('sheet').replaceChildren();
   $('sheet').showModal();
   fillSheet(label, ...content);
@@ -114,6 +116,7 @@ function show(name) {
   screen = name;
   for (const id of ['home', 'browse']) $(id).hidden = id !== name;
   for (const id of ['home', 'browse']) $(`tab-${id}`).setAttribute('aria-pressed', String(id === name));
+  paint();
   scrollTo(0, scrolls[name] ?? 0);
   if (name === 'browse' && !feed) openFeed();
 }
@@ -139,34 +142,35 @@ function toast(text, undo) {
 }
 
 // ---- 상점 ----
-// 스팀과 닌텐도는 섞지 않습니다. 고른 상점이 추천과 둘러보기에 함께 적용됩니다.
+// 스팀과 닌텐도는 섞지 않습니다. 추천은 구역을 나눠 둘 다 보여주고, 둘러보기는 고른 상점만 보여줍니다.
 const STORES = { steam: Steam, nintendo: Nintendo };
 let store = 'steam';
 try { if (localStorage.getItem('store') === 'nintendo') store = 'nintendo'; } catch { /* 저장된 상점 없음 */ }
 function drawStores() {
   for (const name of Object.keys(STORES)) $(`store-${name}`).setAttribute('aria-pressed', String(name === store));
 }
-for (const name of Object.keys(STORES)) {
-  $(`store-${name}`).onclick = () => {
-    if (name === store) return;
-    store = name;
-    try { localStorage.setItem('store', name); } catch { /* 저장 실패는 무시 */ }
-    clearTimeout(typing);
-    drawStores();
-    drawHome();
-    scrolls.home = scrolls.browse = 0;
-    scrollTo(0, 0);
-    if (screen === 'browse') openFeed();
-    else feed = null; // 둘러보기는 다음에 열 때 새로 받습니다.
-  };
+// 닌텐도를 둘러볼 때는 화면 전체를 닌텐도 색으로 바꿉니다.
+const paint = () => document.body.classList.toggle('red', screen === 'browse' && store === 'nintendo');
+function chooseStore(name) {
+  if (name === store) return;
+  store = name;
+  try { localStorage.setItem('store', name); } catch { /* 저장 실패는 무시 */ }
+  clearTimeout(typing);
+  drawStores();
+  paint();
+  scrolls.browse = 0;
+  feed = null;
+  if (screen === 'browse') { scrollTo(0, 0); openFeed(); }
 }
+for (const name of Object.keys(STORES)) $(`store-${name}`).onclick = () => chooseStore(name);
 
 // ---- 추천 ----
-const home = { pool: [], at: 0, error: '', nintendoReady: false, nintendoError: '' };
+const home = { pool: [], at: 0 };
+const state = { steam: { shown: [], ready: false, error: '' }, nintendo: { shown: [], ready: false, error: '' } };
 let homeRequest = 0;
 try {
   const saved = JSON.parse(localStorage.getItem('pool'));
-  if (Array.isArray(saved?.pool)) Object.assign(home, saved);
+  if (Array.isArray(saved?.pool)) { Object.assign(home, saved); state.steam.ready = true; }
 } catch { /* 저장된 후보 없음 */ }
 
 function reason({ because, shared }) {
@@ -175,28 +179,31 @@ function reason({ because, shared }) {
   return names.length ? `${because.title}처럼 ${names.join(', ')}` : `${because.title} 취향`;
 }
 const skipped = new Set(); // "다른 추천"으로 넘긴 게임
-let current = [];
-// 고른 상점의 할인만 추천합니다. 비슷한 게임을 먼저 고르고, 두 자리는 새로운 게임을 위해 남겨 둡니다.
-function choose8() {
-  const pool = store === 'nintendo' ? Nintendo.known() : home.pool;
-  const similar = Taste.recommend(pool, HOME_COUNT - 2, skipped);
+// 비슷한 게임을 먼저 고르고, 한 자리는 새로운 게임을 위해 남겨 둡니다.
+function choose5(name) {
+  const pool = name === 'nintendo' ? Nintendo.known() : home.pool;
+  const similar = Taste.recommend(pool, HOME_COUNT - 1, skipped);
   const taken = new Set([...skipped, ...similar.map((r) => Taste.key(r.game))]);
   return [...similar, ...Taste.wellRated(pool, HOME_COUNT - similar.length, taken)];
 }
 function drawHome() {
-  let results = choose8();
-  if (!results.length && skipped.size) { skipped.clear(); results = choose8(); }
-  current = results;
-  $('home-title').textContent = results.some((r) => r.because) ? '내 취향 할인' : '추천 할인';
-  $('next').hidden = !results.length;
+  for (const name of Object.keys(STORES)) drawSection(name);
+}
+function drawSection(name) {
+  const part = (selector) => $(name).querySelector(selector);
+  const { ready, error } = state[name];
+  let results = choose5(name);
+  if (!results.length && skipped.size) { skipped.clear(); results = choose5(name); }
+  state[name].shown = results;
+  part('.next').hidden = !results.length;
   const [first, ...rest] = results;
-  $('hero').hidden = !first;
+  part('.hero').hidden = !first;
   if (first) {
     const why = reason(first);
-    opener(first.game, $('hero'), why).replaceChildren(picture(first.game.cover, first.game.image),
+    opener(first.game, part('.hero'), why).replaceChildren(picture(first.game.cover, first.game.image),
       el('div', {}, el('span', {}, el('small', { textContent: why }), el('span', { className: 'nm', textContent: first.game.title })), price(first.game)));
   }
-  $('picks').replaceChildren(...rest.map((r) => {
+  part('.picks').replaceChildren(...rest.map((r) => {
     const { game } = r;
     const why = reason(r);
     const cost = el('span', { className: 'cost' }, el('b', { textContent: `-${game.discount}%` }), el('strong', { textContent: won(game.price) }));
@@ -207,39 +214,36 @@ function drawHome() {
     return el('li', {}, opener(game, el('a', {}, picture(game.cover, game.image),
       el('span', {}, el('span', { className: 'nm', textContent: game.title }), el('span', { className: 'why', textContent: why }), cost)), why), no);
   }));
-  const error = store === 'nintendo' ? home.nintendoError : home.error;
-  const loaded = store === 'nintendo' ? home.nintendoReady : home.at;
-  $('home-status').textContent = error || (results.length ? '' : loaded ? '지금은 추천할 할인 게임이 없습니다.' : '할인 게임을 찾는 중입니다.');
-  $('home-status').hidden = !$('home-status').textContent;
-  $('home-retry').hidden = !error;
-  $('home-more').hidden = !results.length;
-  fillCovers();
+  part('.status').textContent = error || (results.length ? '' : ready ? '지금은 추천할 할인 게임이 없습니다.' : '할인 게임을 찾는 중입니다.');
+  part('.retry').hidden = !error;
+  part('.more').hidden = !results.length;
+  if (name === 'steam') fillCovers();
 }
-// 큰 그림이 없는 추천 게임은 그림을 받아 다시 그립니다.
+// 큰 그림이 없는 스팀 추천 게임은 그림을 받아 다시 그립니다.
 async function fillCovers() {
-  const thin = current.map((r) => r.game).filter((g) => !Nintendo.is(g) && g.about === undefined);
+  const thin = state.steam.shown.map((r) => r.game).filter((g) => g.about === undefined);
   if (!thin.length) return;
   for (const g of thin) g.about = ''; // 같은 게임을 거듭 묻지 않습니다.
   const details = await Steam.items(thin.map((g) => g.id)).catch(() => null);
   if (!details) { for (const g of thin) delete g.about; return; }
   for (const g of thin) Object.assign(g, pickDetail(details.get(g.id)));
-  if (current.some((r) => thin.includes(r.game))) drawHome();
+  if (state.steam.shown.some((r) => thin.includes(r.game))) drawSection('steam');
 }
 async function loadNintendo() {
-  home.nintendoError = '';
+  state.nintendo.error = '';
+  drawSection('nintendo');
   try {
     await Nintendo.load();
-    home.nintendoReady = true;
+    state.nintendo.ready = true;
   } catch (err) {
-    home.nintendoError = err.message;
+    state.nintendo.error = err.message;
   }
-  if (store === 'nintendo') drawHome();
+  drawSection('nintendo');
 }
-async function loadHome() {
+async function loadSteam() {
   const id = ++homeRequest;
-  home.error = '';
-  drawHome();
-  loadNintendo();
+  state.steam.error = '';
+  drawSection('steam');
   try {
     const popular = await Steam.page({ sort: 'popular' });
     // 취향에 넣은 게임의 자세한 태그가 없으면 먼저 채웁니다.
@@ -259,12 +263,17 @@ async function loadHome() {
     for (const g of best) Object.assign(g, pickDetail(details.get(g.id)));
     if (id !== homeRequest) return;
     Object.assign(home, { pool, at: Date.now() });
+    state.steam.ready = true;
     try { localStorage.setItem('pool', JSON.stringify({ pool: home.pool, at: home.at })); } catch { /* 저장 실패는 무시 */ }
   } catch (err) {
     if (id !== homeRequest) return;
-    home.error = err.message;
+    state.steam.error = err.message;
   }
-  if (store === 'steam') drawHome();
+  drawSection('steam');
+}
+function loadHome() {
+  loadSteam();
+  loadNintendo();
 }
 function hide(game) {
   const liked = Taste.liked.some((g) => g.id === game.id);
@@ -276,15 +285,21 @@ function hide(game) {
 }
 function like(game) {
   Taste.like(game);
-  loadHome();
+  drawHome();
+  loadSteam();
   toast('취향에 넣었습니다', () => { Taste.unlike(game); drawHome(); });
 }
-$('home-retry').onclick = loadHome;
-$('next').onclick = () => {
-  for (const r of current) skipped.add(Taste.key(r.game));
-  drawHome();
-  scrollTo(0, 0);
-};
+const LOADERS = { steam: loadSteam, nintendo: loadNintendo };
+for (const name of Object.keys(STORES)) {
+  const part = (selector) => $(name).querySelector(selector);
+  part('.retry').onclick = LOADERS[name];
+  part('.next').onclick = () => {
+    for (const r of state[name].shown) skipped.add(Taste.key(r.game));
+    drawSection(name);
+    $(name).scrollIntoView();
+  };
+  part('.more').onclick = () => { chooseStore(name); show('browse'); };
+}
 
 // 앱이 익힌 취향을 보여주고, 하나씩 또는 전부 지울 수 있게 합니다.
 $('my-taste').onclick = () => {
@@ -302,7 +317,6 @@ $('my-taste').onclick = () => {
     el('p', { className: 'about', textContent: body.length ? '이 폰에만 저장됩니다.' : '게임을 눌러 보면 취향을 익혀 비슷한 할인을 보여줍니다. 이 폰에만 저장됩니다.' }), ...body,
     ...(body.length ? [el('button', { className: 'plain', textContent: '모두 지우기', onclick: () => { Taste.clear(); $('sheet').close(); drawHome(); } })] : []));
 };
-$('home-more').onclick = () => show('browse');
 
 // ---- 둘러보기 ----
 const CHOICES = {

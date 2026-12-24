@@ -7,17 +7,28 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header><div class="stores" role="group" aria-label="상점"><button id="store-steam">스팀</button><button id="store-nintendo">닌텐도</button></div></header>
 <main id="home">
-  <a id="hero" href="#" hidden></a>
-  <div class="head"><h1 id="home-title">추천 할인</h1><button id="my-taste">내 취향</button><button id="next">다른 추천</button></div>
-  <p id="home-status" class="status" role="status"></p>
-  <ul class="picks" id="picks"></ul>
-  <button class="pill" id="home-more" hidden>둘러보기에서 더 찾기</button>
-  <button class="pill" id="home-retry" hidden>다시 시도</button>
+  <section id="steam">
+    <div class="head"><h1>스팀 추천</h1><button class="next">다른 추천</button></div>
+    <p class="status" role="status"></p>
+    <a class="hero" href="#" hidden></a>
+    <ul class="picks"></ul>
+    <button class="pill retry" hidden>다시 시도</button>
+    <button class="pill more" hidden>스팀 할인 더 보기</button>
+  </section>
+  <section id="nintendo" class="red">
+    <div class="head"><h1>닌텐도 추천</h1><button class="next">다른 추천</button></div>
+    <p class="status" role="status"></p>
+    <a class="hero" href="#" hidden></a>
+    <ul class="picks"></ul>
+    <button class="pill retry" hidden>다시 시도</button>
+    <button class="pill more" hidden>닌텐도 할인 더 보기</button>
+  </section>
+  <button class="pill" id="my-taste">내 취향 보기</button>
 </main>
 <main id="browse" hidden>
   <div class="bar">
+    <div class="stores" role="group" aria-label="상점"><button id="store-steam">스팀</button><button id="store-nintendo">닌텐도</button></div>
     <div class="find"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="9" cy="9" r="5.5"/><path d="M13.2 13.2L17 17"/></svg>
       <input id="q" type="search" placeholder="할인 게임 검색" aria-label="할인 게임 검색" enterkeyhint="search" autocomplete="off" maxlength="80"></div>
     <div class="chips"><button id="sort" aria-haspopup="dialog"></button><button id="genre" aria-haspopup="dialog"></button><button id="off" aria-haspopup="dialog"></button><button id="max" aria-haspopup="dialog"></button></div>
