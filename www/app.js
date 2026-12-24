@@ -133,13 +133,22 @@ function onType(input, run) {
   input.onkeydown = (e) => { if (e.key === 'Enter') { input.blur(); clearTimeout(typing); run(); } };
 }
 let toastTimer;
-function toast(text, undo) {
+function toast(text, run, label = '되돌리기') {
   $('toast').firstElementChild.textContent = text;
-  $('toast').lastElementChild.onclick = () => { $('toast').hidden = true; undo(); };
+  $('toast').lastElementChild.onclick = () => { $('toast').hidden = true; run(); };
+  $('toast').lastElementChild.textContent = label;
   $('toast').hidden = false;
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => { $('toast').hidden = true; }, 5000);
 }
+
+// 앱이 새 버전을 받으면 부릅니다. 아직 아무것도 누르지 않았으면 false 를 돌려줘 바로 바꾸게 합니다.
+let touched = false;
+addEventListener('pointerdown', () => { touched = true; }, { once: true, capture: true });
+window.offerUpdate = () => {
+  if (touched) toast('새 버전이 있습니다', () => window.Native.applyUpdate(), '바꾸기');
+  return touched;
+};
 
 // ---- 상점 ----
 // 스팀과 닌텐도는 섞지 않습니다. 추천은 구역을 나눠 둘 다 보여주고, 둘러보기는 고른 상점만 보여줍니다.

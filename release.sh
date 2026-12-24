@@ -5,6 +5,7 @@ set -euo pipefail
 cd "$(dirname "$0")/www"
 [[ "${1:-}" =~ ^[0-9]+$ ]] || { echo "버전 번호를 적어 주세요. 예: ./release.sh 2"; exit 1; }
 echo "$1" > version.txt
+sed -i "s|<p id=\"version\">.*</p>|<p id=\"version\">버전 $1</p>|" index.html
 files=$(ls | grep -vxE 'manifest.txt|version.txt')
 { echo "$1"; sha256sum $files | sed 's/  / /'; } > manifest.txt
 cat manifest.txt
