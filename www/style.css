@@ -9,9 +9,9 @@ button,input{font:inherit;letter-spacing:inherit;color:inherit;border:0;backgrou
 a{color:inherit;text-decoration:none}a:active,button:active{opacity:.65}
 svg{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;width:20px;height:20px;display:block}
 #home{position:relative}
-#hero{display:block;position:relative;height:calc(var(--top) + 206px);background:var(--deep);overflow:hidden}
+#hero{display:block;position:relative;height:206px;background:var(--deep);overflow:hidden}
 #hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-#hero::after{content:"";position:absolute;inset:0;background:linear-gradient(#0e162099,transparent 30%,transparent 38%,#1b2838e6 82%,var(--bg))}
+#hero::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 38%,#1b2838e6 82%,var(--bg))}
 #hero div{position:absolute;inset:auto 16px 6px;z-index:1;display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
 #hero .nm{font-size:20px;font-weight:700;letter-spacing:-.03em;line-height:1.2}#hero small{display:block;font-size:12.5px;color:#8fd0f7;font-weight:600}#hero div>span:first-child{flex:1}#hero .pr{flex:none}
 #hero .pr strong{font-size:18px}#hero .sub{font-size:13px}
@@ -29,8 +29,10 @@ h1{margin:0;font-size:15px;font-weight:700;flex:none}
 .rows a{display:grid;grid-template-columns:80px minmax(0,1fr) auto;gap:11px;align-items:center;min-height:58px;padding:5px 16px}
 .rows img{width:100%;aspect-ratio:231/87;object-fit:cover;border-radius:5px;background:var(--up);display:block}
 .rows .tall img{aspect-ratio:16/9}
-.bar{position:sticky;top:0;z-index:2;background:var(--bg);padding:calc(var(--top) + 8px) 16px 6px}
-.stores{display:grid;grid-template-columns:1fr 1fr;margin-bottom:8px;border-radius:10px;background:var(--deep)}.stores button{height:40px;border-radius:10px;color:var(--dim)}.stores [aria-pressed=true]{background:var(--up);color:var(--ink);font-weight:700}
+.bar{position:sticky;top:calc(var(--top) + 54px);z-index:2;background:var(--bg);padding:0 16px 6px}
+/* 상점 고르기: 두 화면의 맨 위에 늘 보입니다. */
+header{position:sticky;top:0;z-index:3;background:var(--bg);padding:calc(var(--top) + 6px) 16px 8px}
+.stores{display:grid;grid-template-columns:1fr 1fr;border-radius:10px;background:var(--deep)}.stores button{height:40px;border-radius:10px;color:var(--dim)}.stores [aria-pressed=true]{background:var(--up);color:var(--ink);font-weight:700}
 .find{position:relative}.find svg{position:absolute;left:12px;top:10px;color:var(--dim)}
 #q{width:100%;height:40px;border-radius:10px;background:var(--deep);padding:0 12px 0 40px;font-size:15px;user-select:text;-webkit-user-select:text}#q::placeholder{color:var(--dim)}
 .chips{display:flex;justify-content:space-between;gap:10px;margin-top:2px}
@@ -40,7 +42,7 @@ h1{margin:0;font-size:15px;font-weight:700;flex:none}
 .pill{display:block;margin:12px auto;height:44px;padding:0 20px;border-radius:10px;background:var(--up);font-weight:600}
 nav{position:fixed;inset:auto 0 0;z-index:3;display:flex;max-width:560px;margin:auto;background:var(--deep)}
 nav button{flex:1;height:54px;display:grid;place-content:center;justify-items:center;gap:2px;font-size:11px;color:var(--dim)}nav [aria-pressed=true]{color:var(--blue);font-weight:600}
-.nin{color:#ff8a80;font-weight:700;margin-right:5px}.note{margin:8px 0 0;font-size:12.5px;color:var(--dim);text-align:center}
+.note{margin:8px 0 0;font-size:12.5px;color:var(--dim);text-align:center}
 .why{display:block;font-size:12px;line-height:16px;color:#8fd0f7;overflow-wrap:anywhere}
 .picks{list-style:none;margin:4px 0 0;padding:0}
 .picks li{display:flex;align-items:center;padding-left:16px}.picks a{flex:1;display:grid;grid-template-columns:104px minmax(0,1fr);gap:12px;align-items:center;padding:8px 0;min-height:76px}
