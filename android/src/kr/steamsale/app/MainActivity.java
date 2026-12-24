@@ -118,9 +118,9 @@ public class MainActivity extends Activity {
         return connection;
     }
 
-    /** 스팀 상점 페이지를 스팀 앱이나 브라우저에서 엽니다. */
+    /** 상점 페이지를 상점 앱이나 브라우저에서 엽니다. */
     private void open(Uri uri) {
-        if (!uri.toString().startsWith(STEAM)) return;
+        if (!"https".equals(uri.getScheme())) return;
         try {
             startActivity(new Intent(Intent.ACTION_VIEW, uri));
         } catch (ActivityNotFoundException e) {
@@ -148,6 +148,10 @@ public class MainActivity extends Activity {
     private class Bridge {
         @JavascriptInterface
         public void ready() { updater.ready(); }
+
+        /** 스팀 말고 다른 상점의 주소도 열 수 있는지. 이 함수가 없는 예전 앱은 스팀만 엽니다. */
+        @JavascriptInterface
+        public boolean opensAnyStore() { return true; }
 
         @JavascriptInterface
         public void get(final String url, final int id) {

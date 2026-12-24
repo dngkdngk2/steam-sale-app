@@ -7,7 +7,9 @@ const Taste = (() => {
     if (Array.isArray(saved?.liked) && Array.isArray(saved?.hidden)) data = { seen: [], ...saved };
   } catch { /* 저장된 취향 없음 */ }
   const save = () => { try { localStorage.setItem('taste', JSON.stringify(data)); } catch { /* 저장 실패는 무시 */ } };
-  const slim = ({ id, title, tags, deep, image }) => ({ id, title, tags, deep, image });
+  const slim = ({ id, twin, title, tags, deep, image }) => ({ id, twin, title, tags, deep, image });
+  // 스팀판과 닌텐도판은 같은 게임으로 봅니다.
+  const key = (g) => g.twin || g.id;
   // 폭력, 노출 같은 경고용 태그는 취향으로 보지 않습니다.
   const WARNINGS = new Set([4667, 12095, 6650, 4345, 5608, 9130]);
   const tagsOf = (g) => (g.deep?.length ? g.deep : g.tags ?? []).filter((t) => !WARNINGS.has(t)).slice(0, 14);
@@ -34,9 +36,9 @@ const Taste = (() => {
     const from = sources();
     if (!from.length) return [];
     const weight = rarity(pool);
-    const known = new Set([...data.liked, ...data.hidden].map((g) => g.id));
-    const scored = pool.filter((g) => !known.has(g.id) && !skip.has(g.id)).flatMap((game) => {
-      const near = from.filter((s) => s.game.id !== game.id).map((s) => {
+    const known = new Set([...data.liked, ...data.hidden].map(key));
+    const scored = pool.filter((g) => !known.has(key(g)) && !skip.has(key(g))).flatMap((game) => {
+      const near = from.filter((s) => key(s.game) !== key(game)).map((s) => {
         const { shared, score } = similarity(game, s.game, weight);
         return { liked: s.game, shared, raw: score, score: score * s.power };
       }).sort((a, b) => b.score - a.score);
@@ -63,8 +65,8 @@ const Taste = (() => {
   // 취향을 아직 모를 때: 많이 팔리고 평가가 좋은 할인 게임. 관심 없다고 한 게임과 비슷하면 뒤로 보냅니다.
   function wellRated(pool, limit, skip = new Set()) {
     const weight = rarity(pool);
-    const known = new Set([...data.liked, ...data.hidden].map((g) => g.id));
-    return pool.map((game, rank) => ({ game, rank })).filter(({ game }) => game.percent >= 85 && !known.has(game.id) && !skip.has(game.id))
+    const known = new Set([...data.liked, ...data.hidden].map(key));
+    return pool.map((game, rank) => ({ game, rank })).filter(({ game }) => game.percent >= 85 && !known.has(key(game)) && !skip.has(key(game)))
       .map(({ game, rank }) => {
         const bad = Math.max(0, ...data.hidden.map((h) => similarity(game, h, weight).score));
         return { game, score: (game.percent / 100) * (1 + game.discount / 200) * (1 - 0.7 * bad) / (1 + rank / 80) };
@@ -80,7 +82,7 @@ const Taste = (() => {
   }
 
   return {
-    recommend, wellRated, topTags,
+    recommend, wellRated, topTags, key,
     get liked() { return data.liked; },
     get hidden() { return data.hidden; },
     get seen() { return data.seen; },

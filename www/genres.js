@@ -14,7 +14,7 @@ const Genre = (() => {
     set(game, names) { changed[game.id] = { names, game }; save(); },
     reset(game) { delete changed[game.id]; save(); },
     // 내가 이 장르로 옮긴 게임은 넣고, 다른 장르로 옮긴 게임은 뺍니다.
-    added: (name) => Object.values(changed).filter((c) => c.names.includes(name)).map((c) => c.game),
+    added: (name, belongs) => Object.values(changed).filter((c) => c.names.includes(name) && belongs(c.game)).map((c) => c.game),
     keeps: (game, name) => !changed[game.id] || changed[game.id].names.includes(name),
   };
 })();

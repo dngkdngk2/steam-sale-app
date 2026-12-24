@@ -17,6 +17,7 @@
 </main>
 <main id="browse" hidden>
   <div class="bar">
+    <div class="stores" role="group" aria-label="상점"><button id="store-steam">스팀</button><button id="store-nintendo">닌텐도</button></div>
     <div class="find"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="9" cy="9" r="5.5"/><path d="M13.2 13.2L17 17"/></svg>
       <input id="q" type="search" placeholder="할인 게임 검색" aria-label="할인 게임 검색" enterkeyhint="search" autocomplete="off" maxlength="80"></div>
     <div class="chips"><button id="sort" aria-haspopup="dialog"></button><button id="genre" aria-haspopup="dialog"></button><button id="off" aria-haspopup="dialog"></button><button id="max" aria-haspopup="dialog"></button></div>
@@ -34,6 +35,7 @@
 <div id="toast" role="status" hidden><span></span><button>되돌리기</button></div>
 <dialog id="sheet"></dialog>
 <script src="steam.js"></script>
+<script src="nintendo.js"></script>
 <script src="tags.js"></script>
 <script src="genres.js"></script>
 <script src="taste.js"></script>

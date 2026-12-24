@@ -1,0 +1,43 @@
+# 한국 닌텐도 할인 목록을 모아 nintendo 브랜치에 올립니다. 앱은 거기 있는 sale.json 을 읽습니다.
+name: 닌텐도 할인 목록
+on:
+  schedule:
+    - cron: '20 0,6,12,18 * * *' # 한국 시간 오전 9시, 오후 3시, 밤 9시, 새벽 3시의 20분
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['nintendo/**', '.github/workflows/nintendo.yml']
+permissions:
+  contents: write
+concurrency: nintendo
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: 지난번 목록 가져오기
+        run: |
+          mkdir data
+          code=0
+          git ls-remote --exit-code --heads origin nintendo || code=$?
+          if [ $code -eq 0 ]; then
+            git fetch --depth 1 origin nintendo
+            git archive FETCH_HEAD | tar x -C data
+          elif [ $code -ne 2 ]; then # 2 는 아직 브랜치가 없다는 뜻. 그 밖에는 모아 둔 것을 덮어쓰지 않게 멈춥니다.
+            exit $code
+          fi
+      - name: 할인 목록 모으기
+        run: node nintendo/collect.mjs data
+      - name: 올리기
+        run: |
+          cd data
+          git init -q -b nintendo
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add .
+          git commit -qm "닌텐도 할인 목록 $(TZ=Asia/Seoul date '+%Y-%m-%d %H:%M')"
+          git -c http.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)" \
+            push -qf "https://github.com/$GITHUB_REPOSITORY.git" nintendo
+        env:
+          TOKEN: ${{ github.token }}
